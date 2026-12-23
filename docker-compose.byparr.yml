@@ -1,0 +1,31 @@
+# Byparr: self-hosted anti-bot (Cloudflare) solver, FlareSolverr-compatible API.
+#
+# Needed for post pages (/it/post/<id>/): Pixnoy answers them with a Cloudflare
+# challenge that only a real browser clears. Byparr runs a Camoufox (Firefox)
+# browser and returns the rendered page plus the session cookies.
+#
+# Image:  ghcr.io/thephaseless/byparr:latest
+# API:    POST http://localhost:8191/v1
+#
+# Usage:
+#   docker compose -f docker-compose.byparr.yml up -d
+#   BYPARR_URL=http://localhost:8191 npm run test:e2e
+#   docker compose -f docker-compose.byparr.yml down
+
+services:
+  byparr:
+    image: ghcr.io/thephaseless/byparr:latest
+    container_name: byparr
+    restart: unless-stopped
+    ports:
+      - "8191:8191"
+    environment:
+      # Pin locale/timezone so the container skips the egress-IP GeoIP lookup.
+      BROWSER_LOCALE: en-US
+      BROWSER_TIMEZONE: Europe/Rome
+      # LOG_LEVEL: debug
+    # Byparr does a lot of disk I/O; offload /tmp and /cache to RAM.
+    shm_size: "1gb"
+    tmpfs:
+      - /tmp:exec,mode=1777,size=2G
+      - /cache:exec,mode=1777,size=2G

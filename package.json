@@ -1,0 +1,84 @@
+{
+  "name": "@zweer/pixnoy-client",
+  "version": "0.0.0",
+  "description": "A TypeScript client for Pixnoy, an Instagram mirror. Page through public profiles, fetch full-resolution post details, and download media.",
+  "keywords": [
+    "pixnoy",
+    "instagram",
+    "api",
+    "client",
+    "scraper"
+  ],
+  "homepage": "https://github.com/Zweer/pixnoy-client#readme",
+  "bugs": {
+    "url": "https://github.com/Zweer/pixnoy-client/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Zweer/pixnoy-client.git"
+  },
+  "license": "MIT",
+  "author": "Zweer <n.olivieriachille@gmail.com>",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "clean": "rimraf dist",
+    "lint": "concurrently npm:lint:* --prefixColors auto",
+    "lint:engines": "ls-engines",
+    "lint:format": "biome check --write",
+    "lint:lockfile": "lockfile-lint",
+    "lint:package": "npmPkgJsonLint .",
+    "lint:sort_package": "sort-package-json \"package.json\"",
+    "lint:typecheck": "tsc --noEmit",
+    "prepare": "test -n \"$CI\" || lefthook install",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "tsx --env-file-if-exists=.env scripts/e2e.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@tsconfig/node22": "^22.0.8",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "concurrently": "^10.1.0",
+    "lefthook": "^2.3.3",
+    "lockfile-lint": "^5.1.1",
+    "ls-engines": "^0.10.1",
+    "msw": "^3.0.13",
+    "npm-package-json-lint": "^11.6.0",
+    "rimraf": "^6.1.6",
+    "sort-package-json": "^4.2.1",
+    "tsdown": "^0.23.11",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">= 22"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
