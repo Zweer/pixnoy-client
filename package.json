@@ -1,6 +1,6 @@
 {
   "name": "@zweer/pixnoy-client",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "A TypeScript client for Pixnoy, an Instagram mirror. Page through public profiles, fetch full-resolution post details, and download media.",
   "keywords": [
     "pixnoy",
