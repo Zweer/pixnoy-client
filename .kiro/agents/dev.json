@@ -1,0 +1,43 @@
+{
+  "name": "dev",
+  "description": "Development agent: implements and maintains the pixnoy-client TypeScript library",
+  "prompt": "file://../prompts/dev.md",
+  "resources": ["file://README.md", "file://AGENTS.md", "file://.kiro/steering/**/*.md"],
+  "tools": [
+    "read",
+    "write",
+    "shell",
+    "grep",
+    "glob",
+    "web_search",
+    "web_fetch",
+    "introspect",
+    "thinking",
+    "code"
+  ],
+  "allowedTools": ["read", "grep", "glob", "code"],
+  "toolsSettings": {
+    "write": {
+      "allowedPaths": [
+        ".kiro/**",
+        "lib/**",
+        "test/**",
+        "scripts/**",
+        "package.json",
+        "package-lock.json",
+        "tsconfig.json",
+        "biome.json",
+        "vitest.config.ts",
+        "tsdown.config.ts",
+        "README.md",
+        "AGENTS.md",
+        ".github/**",
+        ".env.example"
+      ]
+    },
+    "shell": {
+      "autoAllowReadonly": true,
+      "deniedCommands": [".*git commit.*", ".*git push.*", ".*git tag .*", ".*npm publish.*"]
+    }
+  }
+}
