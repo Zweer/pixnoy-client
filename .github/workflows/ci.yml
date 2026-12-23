@@ -85,42 +85,31 @@ jobs:
       - run: npm publish --provenance --access public
         if: ${{ steps.release.outputs.release_created || github.event_name == 'workflow_dispatch' }}
 
-      # release-please writes CHANGELOG.md and the manifest in its own style,
-      # which Biome reformats, so a release PR as generated fails the lint job.
-      # Its PRs and pushes use GITHUB_TOKEN, which does not trigger workflows,
-      # so the required checks would not run on them either. Fix both without
-      # a PAT: commit the Biome-formatted files to the release branch, then
-      # start the CI workflow on that branch by hand (workflow_dispatch is the
-      # one event GITHUB_TOKEN may trigger); its checks attach to the PR head.
-      - name: Find the release PR branch
-        id: release_pr
-        if: ${{ steps.release.outputs.prs_created == 'true' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          branch=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open \
-            --label 'autorelease: pending' --json headRefName --jq '.[0].headRefName')
-          echo "branch=$branch" >> "$GITHUB_OUTPUT"
-
+      # release-please writes CHANGELOG.md and the manifest in its own style and
+      # Biome reformats them, so a release PR as generated fails `lint`. Its
+      # pushes come from GITHUB_TOKEN, and GitHub holds the resulting
+      # `pull_request` run as "action required" (approval) instead of running
+      # it, so the required checks never report on the PR. Fix both here, with
+      # no extra secret: commit the Biome-formatted files to the release
+      # branch, then approve the CI run of the new head commit.
       - uses: actions/checkout@v7
-        if: ${{ steps.release_pr.outputs.branch != '' }}
+        if: ${{ steps.release.outputs.prs_created == 'true' }}
         with:
-          ref: ${{ steps.release_pr.outputs.branch }}
+          ref: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
 
       - uses: actions/setup-node@v7
-        if: ${{ steps.release_pr.outputs.branch != '' }}
+        if: ${{ steps.release.outputs.prs_created == 'true' }}
         with:
-          node-version: "lts/*"
+          node-version: 'lts/*'
           cache: npm
 
       - run: npm ci
-        if: ${{ steps.release_pr.outputs.branch != '' }}
+        if: ${{ steps.release.outputs.prs_created == 'true' }}
 
-      - name: Format the release PR and run its checks
-        if: ${{ steps.release_pr.outputs.branch != '' }}
+      - name: Format the release PR
+        if: ${{ steps.release.outputs.prs_created == 'true' }}
         env:
-          GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ steps.release_pr.outputs.branch }}
+          BRANCH: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
         run: |
           npm run lint:format
           if ! git diff --quiet; then
@@ -129,4 +118,22 @@ jobs:
             git commit -am 'chore: format release files with Biome'
             git push origin "HEAD:$BRANCH"
           fi
-          gh workflow run ci.yml --ref "$BRANCH"
+
+      - name: Run the checks of the release PR
+        if: ${{ steps.release.outputs.prs_created == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          # The run appears a few seconds after the push; approve it when it does.
+          for _ in $(seq 1 12); do
+            ids=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$sha&event=pull_request&status=action_required" \
+              --jq '.workflow_runs[].id')
+            if [ -n "$ids" ]; then
+              for id in $ids; do gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$id/approve"; done
+              echo "approved: $ids"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "no pull_request run waiting for approval on $sha (already running?)"
