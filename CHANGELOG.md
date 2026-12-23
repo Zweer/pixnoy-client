@@ -2,10 +2,9 @@
 
 ## [1.0.2](https://github.com/Zweer/pixnoy-client/compare/v1.0.1...v1.0.2) (2026-12-23)
 
-
 ### Bug Fixes
 
-* **ci:** :bug: read the release PR branch without fromJSON ([#6](https://github.com/Zweer/pixnoy-client/issues/6)) ([9a07bf0](https://github.com/Zweer/pixnoy-client/commit/9a07bf0239e2bb9a6301fa29601bbd5e10eabcfc))
+- **ci:** :bug: read the release PR branch without fromJSON ([#6](https://github.com/Zweer/pixnoy-client/issues/6)) ([9a07bf0](https://github.com/Zweer/pixnoy-client/commit/9a07bf0239e2bb9a6301fa29601bbd5e10eabcfc))
 
 ## [1.0.1](https://github.com/Zweer/pixnoy-client/compare/v1.0.0...v1.0.1) (2026-12-23)
 
