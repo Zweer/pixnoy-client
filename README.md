@@ -54,6 +54,7 @@ Other options: `feed: 'reels'`, `maxPages`, `maxPosts`, `pageDelayMs` (number or
 | Option                        | Default        | Description                                         |
 | ----------------------------- | -------------- | --------------------------------------------------- |
 | `byparrUrl`                   | none           | Builds a `ByparrSolver`. Or pass your own `solver`. |
+| `byparrBlockMedia`            | `false`        | Byparr skips images, media, fonts (~15% faster).    |
 | `pageDelayMs`                 | `[2500, 4000]` | Pause between pages (random in the range).          |
 | `maxRetries`                  | `3`            | Retries on `429`, challenge, 5xx, network errors.   |
 | `retryBackoffMs`              | `5000`         | Backoff base, doubled each retry.                   |
@@ -127,6 +128,10 @@ docker compose -f docker-compose.byparr.yml up -d   # Byparr on :8191
 
 ```ts
 new PixnoyClient({ byparrUrl: 'http://localhost:8191' });
+// faster: Byparr renders post pages without images, media and fonts (Byparr 3.x).
+// Every download link is still on the page.
+new PixnoyClient({ byparrUrl: 'http://localhost:8191', byparrBlockMedia: true });
+new ByparrSolver({ baseUrl: 'http://localhost:8191', blockMedia: true });
 // or any ChallengeSolver:
 new PixnoyClient({ solver: { solve: async (url) => ({ cookies, userAgent, status, body }) } });
 ```

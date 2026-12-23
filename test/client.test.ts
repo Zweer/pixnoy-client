@@ -275,6 +275,30 @@ describe('PixnoyClient.getPost', () => {
     expect(post.kind).toBe('video');
   });
 
+  it('passes byparrBlockMedia to the built Byparr solver', async () => {
+    let body: unknown;
+    server.use(
+      http.post('http://byparr.test:8191/v1', async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({
+          status: 'ok',
+          solution: {
+            status: 200,
+            userAgent: 'UA',
+            cookies: [],
+            response: fixture('post-image.html'),
+          },
+        });
+      }),
+    );
+
+    await client({ byparrUrl: 'http://byparr.test:8191', byparrBlockMedia: true }).pixnoy.getPost(
+      '1',
+    );
+
+    expect(body).toMatchObject({ blockMedia: true });
+  });
+
   it('fails clearly without a solver', async () => {
     await expect(client().pixnoy.getPost('1')).rejects.toThrow(ChallengeError);
   });

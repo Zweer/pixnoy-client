@@ -13,6 +13,8 @@ export interface PixnoyClientOptions extends HttpClientOptions {
    * `getPost` is unavailable.
    */
   byparrUrl?: string;
+  /** With `byparrUrl`: pass `blockMedia` to the built `ByparrSolver`. Defaults to `false`. */
+  byparrBlockMedia?: boolean;
   /**
    * Pause between pages while iterating, in ms: a fixed number, or a
    * `[min, max]` range picked at random. Defaults to `[2500, 4000]`, which got
@@ -68,7 +70,11 @@ export class PixnoyClient {
     const solver =
       options.solver ??
       (options.byparrUrl
-        ? new ByparrSolver({ baseUrl: options.byparrUrl, fetch: options.fetch })
+        ? new ByparrSolver({
+            baseUrl: options.byparrUrl,
+            fetch: options.fetch,
+            ...(options.byparrBlockMedia ? { blockMedia: true } : {}),
+          })
         : undefined);
     this.http = new HttpClient({ ...options, solver });
     this.pageDelayMs = options.pageDelayMs ?? DEFAULT_PAGE_DELAY_MS;
