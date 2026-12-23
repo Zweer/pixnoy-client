@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/Zweer/pixnoy-client/compare/v1.0.2...v1.1.0) (2026-12-23)
+
+
+### Features
+
+* **byparr:** :sparkles: add a blockMedia option ([#8](https://github.com/Zweer/pixnoy-client/issues/8)) ([6e77362](https://github.com/Zweer/pixnoy-client/commit/6e7736225266b7f602391a96f90a17a628281101))
+
 ## [1.0.2](https://github.com/Zweer/pixnoy-client/compare/v1.0.1...v1.0.2) (2026-12-23)
 
 ### Bug Fixes
