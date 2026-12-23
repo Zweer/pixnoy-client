@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1](https://github.com/Zweer/pixnoy-client/compare/v1.0.0...v1.0.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **ci:** :bug: keep Biome off the release-please files ([#3](https://github.com/Zweer/pixnoy-client/issues/3)) ([8365f5a](https://github.com/Zweer/pixnoy-client/commit/8365f5aa9f3667023539e4cea54b8bb30fa1b82a))
+* **ci:** format release PRs with Biome and run their checks ([#5](https://github.com/Zweer/pixnoy-client/issues/5)) ([59b5d63](https://github.com/Zweer/pixnoy-client/commit/59b5d63e31dd305403c56f114497cee2c988a31b))
+
 ## 1.0.0 (2026-12-23)
 
 ### Features
