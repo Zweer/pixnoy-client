@@ -92,24 +92,34 @@ jobs:
       # it, so the required checks never report on the PR. Fix both here, with
       # no extra secret: commit the Biome-formatted files to the release
       # branch, then approve the CI run of the new head commit.
-      - uses: actions/checkout@v7
+      # `outputs.pr` is empty when no release PR was touched, and fromJSON('')
+      # breaks the whole step template (even a skipped one evaluates its env),
+      # so read the branch once, with jq, into a plain output.
+      - name: Find the release PR branch
+        id: release_pr
         if: ${{ steps.release.outputs.prs_created == 'true' }}
+        env:
+          PR_JSON: ${{ steps.release.outputs.pr }}
+        run: echo "branch=$(jq -r '.headBranchName // empty' <<< "$PR_JSON")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        if: ${{ steps.release_pr.outputs.branch != '' }}
         with:
-          ref: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
+          ref: ${{ steps.release_pr.outputs.branch }}
 
       - uses: actions/setup-node@v7
-        if: ${{ steps.release.outputs.prs_created == 'true' }}
+        if: ${{ steps.release_pr.outputs.branch != '' }}
         with:
           node-version: "lts/*"
           cache: npm
 
       - run: npm ci
-        if: ${{ steps.release.outputs.prs_created == 'true' }}
+        if: ${{ steps.release_pr.outputs.branch != '' }}
 
       - name: Format the release PR
-        if: ${{ steps.release.outputs.prs_created == 'true' }}
+        if: ${{ steps.release_pr.outputs.branch != '' }}
         env:
-          BRANCH: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
+          BRANCH: ${{ steps.release_pr.outputs.branch }}
         run: |
           npm run lint:format
           if ! git diff --quiet; then
@@ -120,7 +130,7 @@ jobs:
           fi
 
       - name: Run the checks of the release PR
-        if: ${{ steps.release.outputs.prs_created == 'true' }}
+        if: ${{ steps.release_pr.outputs.branch != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
