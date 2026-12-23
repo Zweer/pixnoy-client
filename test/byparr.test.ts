@@ -71,6 +71,27 @@ describe('ByparrSolver.solve', () => {
     });
   });
 
+  it('sends blockMedia only when enabled', async () => {
+    const bodies: unknown[] = [];
+    server.use(
+      http.post(`${BYPARR_URL}/v1`, async ({ request }) => {
+        bodies.push(await request.json());
+        return HttpResponse.json({
+          status: 'ok',
+          solution: { userAgent: USER_AGENT, cookies: [] },
+        });
+      }),
+    );
+
+    await new ByparrSolver({ baseUrl: BYPARR_URL, blockMedia: true }).solve(TARGET_URL);
+    await new ByparrSolver({ baseUrl: BYPARR_URL, blockMedia: false }).solve(TARGET_URL);
+
+    expect(bodies).toEqual([
+      { cmd: 'request.get', url: TARGET_URL, maxTimeout: 60_000, blockMedia: true },
+      { cmd: 'request.get', url: TARGET_URL, maxTimeout: 60_000 },
+    ]);
+  });
+
   it('throws ChallengeError when Byparr is unreachable', async () => {
     server.use(http.post(`${BYPARR_URL}/v1`, () => HttpResponse.error()));
 
