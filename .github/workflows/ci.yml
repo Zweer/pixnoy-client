@@ -57,6 +57,7 @@ jobs:
       contents: write
       pull-requests: write
       id-token: write
+      actions: write
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
     steps:
@@ -83,3 +84,49 @@ jobs:
 
       - run: npm publish --provenance --access public
         if: ${{ steps.release.outputs.release_created || github.event_name == 'workflow_dispatch' }}
+
+      # release-please writes CHANGELOG.md and the manifest in its own style,
+      # which Biome reformats, so a release PR as generated fails the lint job.
+      # Its PRs and pushes use GITHUB_TOKEN, which does not trigger workflows,
+      # so the required checks would not run on them either. Fix both without
+      # a PAT: commit the Biome-formatted files to the release branch, then
+      # start the CI workflow on that branch by hand (workflow_dispatch is the
+      # one event GITHUB_TOKEN may trigger); its checks attach to the PR head.
+      - name: Find the release PR branch
+        id: release_pr
+        if: ${{ steps.release.outputs.prs_created == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open \
+            --label 'autorelease: pending' --json headRefName --jq '.[0].headRefName')
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        if: ${{ steps.release_pr.outputs.branch != '' }}
+        with:
+          ref: ${{ steps.release_pr.outputs.branch }}
+
+      - uses: actions/setup-node@v7
+        if: ${{ steps.release_pr.outputs.branch != '' }}
+        with:
+          node-version: "lts/*"
+          cache: npm
+
+      - run: npm ci
+        if: ${{ steps.release_pr.outputs.branch != '' }}
+
+      - name: Format the release PR and run its checks
+        if: ${{ steps.release_pr.outputs.branch != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.release_pr.outputs.branch }}
+        run: |
+          npm run lint:format
+          if ! git diff --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -am 'chore: format release files with Biome'
+            git push origin "HEAD:$BRANCH"
+          fi
+          gh workflow run ci.yml --ref "$BRANCH"
